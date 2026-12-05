@@ -1,0 +1,169 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Holiday Tribe brand, light mode. Lime #D0FF00 primary accent (action), teal #00E8E4 secondary accent
+       (calm information), gold #C4956A warm accent (the human touch). */
+    --background: 60 9% 98%; /* #FAFAF9 warm white */
+    --foreground: 0 0% 4%; /* #0A0A0A */
+    --card: 0 0% 100%; /* #FFFFFF surface */
+    --card-foreground: 0 0% 4%;
+    --primary: 0 0% 6%; /* #0F0F0F near black */
+    --primary-foreground: 60 9% 98%;
+    --secondary: 60 6% 95%;
+    --secondary-foreground: 0 0% 6%;
+    --muted: 60 5% 94%;
+    --muted-foreground: 0 0% 38%;
+    --accent: 72 100% 50%; /* #D0FF00 lime */
+    --accent-foreground: 0 0% 4%;
+    --destructive: 0 72% 47%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 60 5% 89%;
+    --input: 60 5% 83%;
+    /* Focus ring is deep teal, not lime: a lime ring vanishes around a lime button, and teal reads as "you are here". 5.9:1 on the page. */
+    --ring: 179 100% 22%;
+    --radius: 1rem;
+
+    /* Gold tints flip in dark mode so gold-on-gold badges and callouts stay readable */
+    --gold-50: 27 50% 96%;
+    --gold-100: 30 50% 91%;
+    --gold-600: 28 38% 41%;
+    --gold-700: 28 40% 35%;
+
+    /* Teal for text, icons and borders (deep teal #00706E, 5.9:1 on white) and a soft tinted panel */
+    --teal-ink: 179 100% 22%;
+    --teal-wash: 179 55% 93%;
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --background: 0 0% 4%; /* #0A0A0A */
+    --foreground: 60 9% 98%; /* #FAFAF9 */
+    --card: 0 0% 10%; /* #1A1A1A surface */
+    --card-foreground: 60 9% 98%;
+    --primary: 0 0% 100%;
+    --primary-foreground: 0 0% 4%;
+    --secondary: 0 0% 15%;
+    --secondary-foreground: 60 9% 98%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 66%;
+    --accent: 72 100% 50%; /* #D0FF00 lime */
+    --accent-foreground: 0 0% 4%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 19%;
+    --input: 0 0% 23%;
+    --ring: 179 100% 45%; /* #00E8E4 */
+
+    --gold-50: 27 28% 12%;
+    --gold-100: 27 28% 17%;
+    --gold-600: 27 48% 66%;
+    --gold-700: 27 52% 73%;
+
+    /* On dark, teal is bright #00E8E4 (13:1 on near-black) and the wash is a faint teal-black */
+    --teal-ink: 179 100% 45%;
+    --teal-wash: 180 40% 11%;
+
+    color-scheme: dark;
+  }
+
+  /* Captain Console: always dark, with a cooler blue-black cast so it reads as an ops tool, not the traveller app. */
+  .dark.ops-theme {
+    --background: 225 26% 5%;
+    --card: 225 20% 9%;
+    --secondary: 225 16% 13%;
+    --muted: 225 16% 13%;
+    --muted-foreground: 220 10% 66%;
+    --border: 225 15% 17%;
+    --input: 225 15% 21%;
+  }
+
+  * {
+    @apply border-border;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* Inter stylistic sets: single-storey a, open digits (the Instagram-like look) */
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overscroll-behavior-y: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-heading tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+  }
+}
+
+@layer components {
+  /* Glassmorphism for cards that sit on top of photos */
+  .glass {
+    @apply border border-white/40 bg-white/80 text-zinc-900 backdrop-blur-md dark:border-white/10 dark:bg-black/60 dark:text-zinc-50;
+  }
+  /* Frosted bottom tab bar, in both modes */
+  .glass-nav {
+    @apply border-t border-black/5 bg-white/70 backdrop-blur-xl backdrop-saturate-150 dark:border-white/10 dark:bg-black/55;
+  }
+  /* Small round controls that sit on top of photos (back, prev, next) */
+  .glass-chip {
+    @apply border border-white/20 bg-black/35 text-white backdrop-blur-md transition hover:bg-black/55;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  /* Dark brand hero used when there is no photo (public share pages, referral landing) */
+  .hero-pattern {
+    background-image:
+      radial-gradient(circle at 88% 8%, rgba(0, 232, 228, 0.22), transparent 46%),
+      radial-gradient(circle at 0% 100%, rgba(196, 149, 106, 0.22), transparent 52%),
+      linear-gradient(160deg, #1a1a1a 0%, #0f0f0f 55%, #0a0a0a 100%);
+  }
+  /* Faint teal grid behind the Captain Console: calm, instrument-panel feel */
+  .ops-grid {
+    background-image:
+      linear-gradient(to right, rgba(0, 232, 228, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(0, 232, 228, 0.035) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

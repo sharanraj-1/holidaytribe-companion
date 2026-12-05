@@ -1,0 +1,44 @@
+import { launch, login, BASE } from "./common.mjs";
+const { browser, page, errors } = await launch();
+const step = (m) => console.log("STEP", m);
+try {
+  await login(page);
+  await page.getByRole("button", { name: "On trip" }).click();
+  await page.getByText(/Day \d of 8/).first().waitFor({ timeout: 15000 });
+  step("switched to on-trip phase");
+  await page.getByText(/^How was /).first().waitFor({ timeout: 15000 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "shots/40-home-during.png", fullPage: true });
+  const prompt = await page.getByText(/^How was /).first().innerText();
+  console.log("PROMPT:", prompt);
+  await page.getByRole("link", { name: /thumbs down for/i }).click();
+  await page.getByText("Tell us more (optional)").waitFor();
+  await page.getByRole("button", { name: "Late" }).click();
+  await page.getByLabel(/Tell us more/).fill("Driver arrived 45 minutes late and the car was not clean.");
+  await page.screenshot({ path: "shots/41-feedback-form.png", fullPage: true });
+  await page.getByRole("button", { name: /send feedback/i }).click();
+  await page.getByText(/We're on it. Your thumbs-down opened/).waitFor({ timeout: 15000 });
+  step("thumbs-down submitted, Sev 2 case opened");
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: "shots/42-feedback-thanks.png", fullPage: true });
+  await page.getByRole("link", { name: /track the recovery/i }).click();
+  await page.waitForURL("**/case?id=*");
+  await page.getByText(/Thumbs-down:/).first().waitFor();
+  const t = await page.locator("main").innerText();
+  console.log("Case is Sev 2:", /Sev 2/.test(t), "| recovery SLA label:", /Recovery target|will respond/.test(t));
+  // Go offline and rate another service: must queue and say so
+  await page.goto(BASE + "/demo");
+  await page.getByRole("switch").first().click();
+  await page.goto(BASE + "/feedback");
+  await page.getByText("Waiting for your rating").waitFor();
+  await page.locator("a[href^='/feedback?item=']").first().click();
+  await page.getByRole("radio", { name: /thumbs up/i }).click();
+  await page.getByRole("button", { name: /send feedback/i }).click();
+  await page.getByText(/Saved on your phone/).first().waitFor({ timeout: 10000 });
+  step("offline feedback queued and honest about it");
+  const body = await page.locator("main").innerText();
+  console.log("Claims 'Thank you' while offline (should be false):", /^Thank you/m.test(body));
+  await page.screenshot({ path: "shots/43-feedback-offline.png", fullPage: true });
+} catch (e) { console.log("FAIL", e.message.split("\n")[0]); await page.screenshot({ path: "shots/fail.png", fullPage: true }); }
+console.log("ERRORS:", JSON.stringify(errors, null, 1));
+await browser.close();

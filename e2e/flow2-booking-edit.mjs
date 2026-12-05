@@ -1,0 +1,50 @@
+import { launch, login, BASE } from "./common.mjs";
+const { browser, page, errors } = await launch();
+const step = (m) => console.log("STEP", m);
+try {
+  await login(page);
+  await page.goto(BASE + "/edit");
+  await page.getByRole("button", { name: /new change request/i }).click();
+  await page.getByRole("button", { name: /Room upgrade/ }).click();
+  await page.locator("#target").selectOption({ label: "Day 1: Deluxe Garden Room, Ubud, 3 nights" });
+  await page.getByLabel(/Pool Villa with private plunge pool/).check();
+  await page.screenshot({ path: "shots/30-edit-form.png", fullPage: true });
+  await page.getByRole("button", { name: /check price/i }).click();
+  await page.getByText(/Quote from Captain/i).waitFor({ timeout: 20000 });
+  step("quote shown");
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "shots/31-price-card.png", fullPage: true });
+  const text = await page.locator("main").innerText();
+  console.log("PRICE CARD CONTAINS +18,400:", /18,400/.test(text), "| 15-min timer:", /1[45]:\d\d/.test(text), "| Old/New:", /54,000/.test(text) && /72,400/.test(text));
+  await page.getByRole("button", { name: /confirm and pay/i }).click();
+  await page.getByText(/Change confirmed|Change applied/).waitFor({ timeout: 10000 });
+  step("confirmed");
+  await page.screenshot({ path: "shots/32-confirmed.png", fullPage: true });
+  await page.getByText("Change applied").waitFor({ timeout: 25000 });
+  step("applied by (simulated) captain");
+  await page.screenshot({ path: "shots/33-applied.png", fullPage: true });
+  await page.getByRole("link", { name: /updated promise lock/i }).click();
+  await page.getByText(/Pool Villa with private plunge pool, Ubud/).first().waitFor();
+  await page.getByText(/Updated after your change/).first().waitFor();
+  step("promise lock updated");
+  await page.screenshot({ path: "shots/34-promise-lock.png" });
+  await page.goto(BASE + "/vouchers");
+  await page.getByText(/Hotel voucher: Bamboo Ridge/).first().waitFor({ timeout: 10000 }); // wait for IndexedDB data
+  const v2 = await page.getByText(/Updated v2/).count();
+  console.log("Ubud hotel voucher shows Updated v2:", v2 === 1);
+  await page.goto(BASE + "/day/1");
+  await page.getByText(/Pool Villa with private plunge pool, 3 nights/).first().waitFor({ timeout: 10000 });
+  console.log("Day 1 card description updated: true");
+  // Unavailable path: date shift at T-3 should be refused with a reason
+  await page.goto(BASE + "/edit");
+  await page.getByRole("button", { name: /new change request/i }).click();
+  await page.getByRole("button", { name: /Date shift/ }).click();
+  await page.getByLabel(/Shift the whole trip by \+1 day/).check();
+  await page.getByRole("button", { name: /check price/i }).click();
+  await page.getByText(/not available/i).first().waitFor({ timeout: 15000 });
+  const t2 = await page.locator("main").innerText();
+  console.log("Unavailable explains cut-off:", /cut-off/.test(t2));
+  await page.screenshot({ path: "shots/35-unavailable.png", fullPage: true });
+} catch (e) { console.log("FAIL", e.message.split("\n")[0]); await page.screenshot({ path: "shots/fail.png", fullPage: true }); }
+console.log("ERRORS:", JSON.stringify(errors, null, 1));
+await browser.close();
